@@ -26,6 +26,7 @@ import hashlib
 import json
 import re
 import secrets
+import shutil
 import uuid
 from datetime import timedelta
 from pathlib import Path
@@ -39,7 +40,7 @@ from jsonschema import Draft202012Validator
 from ..assemble import complete_user_context
 from ..cv import CVUnavailable
 from ..feedback import REACTIONS, TARGET_TYPES
-from ..imaging import UnreadableImage, open_rgb, save_jpeg
+from ..imaging import UnreadableImage, open_rgb, to_jpeg_bytes
 from ..payments import PaymentError, payment_from_env
 from ..pipeline import MEASURE_ROLES, PHOTO_ROLES, REQUIRED_ROLES, qc_mode
 from ..providers import load_models_config, resolve_provider_name
@@ -48,6 +49,7 @@ from ..schema_io import SCHEMA_DIR
 from . import previews as preview_jobs
 from . import qc_service
 from .entitlement import cv_teaser, entitlement, free_view, pricing
+from .funnel import legacy_ref, parse_event
 from .hair_masks import install_hair_masks
 from .jobs import run_paid_passport_job, run_passport_job, run_reanalysis_job, uploads_dir
 from .portrait_sources import STUDIO_ROLES
@@ -139,6 +141,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if len(data) > limit:
             raise api_error(413, "file_too_large", f"单张照片不能超过 {settings.max_upload_mb} MB")
         return data
+
+    async def prepare_uploads(files: dict[str, UploadFile | None]) -> dict[str, bytes]:
+        # A rejected second file must never strand the first outside the TTL sweep or
+        # get picked up by a subsequent enrichment. Keep only downscaled JPEGs in memory.
+        images: dict[str, bytes] = {}
+        for role, f in files.items():
+            if f is None or not f.filename:
+                continue
+            try:
+                images[role] = await asyncio.to_thread(lambda data: to_jpeg_bytes(open_rgb(data)), await read_upload(f))
+            except UnreadableImage as e:
+                raise api_error(422, "unreadable_image", f"[{role}] {e}") from e
+        return images
+
+    def persist_uploads(pid: str, images: dict[str, bytes]) -> None:
+        up = uploads_dir(settings.runs_dir, pid)
+        try:
+            up.mkdir(parents=True, exist_ok=False)
+        except FileExistsError as e:
+            raise api_error(409, "upload_busy", "已有照片正在处理，请稍后重试") from e
+        try:
+            for role, data in images.items():
+                (up / f"{role}.jpg").write_bytes(data)
+        except OSError:
+            shutil.rmtree(up, ignore_errors=True)
+            raise
 
     def job_or_404(pid: str, *, allow_deleted: bool = False) -> dict[str, Any]:
         job = store.get(pid) if PASSPORT_ID.match(pid) else None
@@ -325,23 +353,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise api_error(429, "rate_limited", "提交太频繁，请一小时后再试")
 
         pid = f"ap_{uuid.uuid4().hex[:12]}"
-        up = uploads_dir(settings.runs_dir, pid)
         meta = parse_photo_meta(photo_meta)
         files = {"front": front, "profile90": profile90, "noglasses": noglasses, "glasses": glasses, "profile45": profile45, "smile": smile,
                  "hair": hair}
-        for role, f in files.items():
-            if f is None or not f.filename:
-                continue
-            try:
-                im = await asyncio.to_thread(open_rgb, await read_upload(f))
-            except UnreadableImage as e:
-                raise api_error(422, "unreadable_image", f"[{role}] {e}") from e
-            await asyncio.to_thread(save_jpeg, im, up / f"{role}.jpg")
-        if any(not (up / f"{r}.jpg").exists() for r in REQUIRED_ROLES):
+        images = await prepare_uploads(files)
+        if any(r not in images for r in REQUIRED_ROLES):
             raise api_error(422, "missing_photos", "请上传一张正脸照片")
 
         store.create(pid, ip_hash, settings.media_ttl_hours, settings.passport_ttl_days)
-        store.add_event("upload_start", hash_pid(pid), user_context.get("topic"), user_context.get("ref"))
+        try:
+            persist_uploads(pid, images)
+        except OSError as e:
+            store.fail(pid, "storage_error", "暂时无法保存照片，请稍后重试")
+            raise api_error(503, "storage_error", "暂时无法保存照片，请稍后重试") from e
+        store.add_event("upload_start", hash_pid(pid), user_context.get("topic"), legacy_ref(user_context.get("ref")))
         run(background, run_passport_job, settings, store, pid, user_context, meta)
         return {"id": pid}
 
@@ -390,13 +415,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             front = media_dir(settings.runs_dir, pid) / "front.jpg"
             if media_expired(job) or not front.exists():
                 raise api_error(410, "media_expired", "正脸照片已按隐私规则删除，无法重新分析；其余调整仍可使用")
-            up = uploads_dir(settings.runs_dir, pid)
-            for role, f in uploads.items():
-                try:
-                    im = await asyncio.to_thread(open_rgb, await read_upload(f))
-                except UnreadableImage as e:
-                    raise api_error(422, "unreadable_image", f"[{role}] {e}") from e
-                await asyncio.to_thread(save_jpeg, im, up / f"{role}.jpg")
+            images = await prepare_uploads(uploads)
+            # Recheck after asynchronous decoding in case the user deleted the report.
+            if media_expired(ready_job(pid)) or not front.exists():
+                raise api_error(410, "media_expired", "正脸照片已删除，无法重新分析")
+            try:
+                persist_uploads(pid, images)
+            except OSError as e:
+                raise api_error(503, "storage_error", "暂时无法保存照片，请稍后重试") from e
             store.set_stage(pid, "analysis")
             run(background, run_reanalysis_job, settings, store, pid, new_ctx, store.preference_events(pid), meta)
             return {"mode": "reanalyze", **shell(store.get(pid))}
@@ -540,11 +566,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # --- events / payments -----------------------------------------------------------------------
     @app.post("/api/events", status_code=204)
     def events(body: Annotated[dict[str, Any], Body()]) -> None:
+        if "version" in body:
+            event = parse_event(body)
+            if event is None:
+                raise api_error(422, "bad_event", "invalid event")
+            store.record_funnel(event)
+            return
         name = body.get("name")
         if name not in EVENT_NAMES:
             raise api_error(422, "bad_event", "unknown event")
         topic = body.get("topic") if body.get("topic") in TOPICS else None
-        ref = body.get("ref") if isinstance(body.get("ref"), str) and re.match(r"^[A-Za-z0-9_.-]{1,64}$", body["ref"]) else None
+        ref = legacy_ref(body.get("ref"))
         pid = body.get("passport_id")
         store.add_event(name, hash_pid(pid) if isinstance(pid, str) and PASSPORT_ID.match(pid) else None, topic, ref)
 

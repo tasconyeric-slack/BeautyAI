@@ -118,6 +118,24 @@ def test_unparseable_and_truncated_outputs_are_errors():
     assert any("truncated" in e for e in output_errors(result(GOOD, stop="length")))
 
 
+@pytest.mark.parametrize("quick", [True, False])
+def test_observation_evidence_must_be_in_the_call(quick):
+    good = QUICK if quick else GOOD
+    unsupported = copy.deepcopy(good)
+    unsupported["observations"][0]["photo_ids"] = ["profile45"]
+    run = run_quick if quick else run_analysis
+    # Even if a profile exists elsewhere, quick sees only front.
+    images = IMG if quick else IMG[:1]
+    provider = Scripted(result(unsupported), result(good))
+    args = (images, CTX["user_context"], CTX["input_quality"], CTX["anchors"])
+    assert run(*args, provider=provider).retries == 1
+    assert "absent photo" in provider.calls[1]["repair"].errors[0]
+    with pytest.raises(AnalysisFailed):
+        run(*args, provider=Scripted(result(unsupported), result(unsupported)))
+    if not quick:
+        assert run_analysis(IMG, *args[1:], provider=Scripted(result(unsupported))).retries == 0
+
+
 def test_unknown_cost_propagates_as_none():
     prov = Scripted(result(GOOD, cost=None))
     out = run_analysis(IMG, CTX["user_context"], CTX["input_quality"], CTX["anchors"], provider=prov)
