@@ -1,5 +1,7 @@
 "use client";
 
+import { funnel } from "@/lib/funnel";
+
 import { Download, Loader2 } from "lucide-react";
 import * as React from "react";
 import Link from "next/link";
@@ -31,6 +33,7 @@ export function ReportPdfExport({ data, sample, demo, geometry, className, compa
         data, sample, demo, geometry, includePhotos: photos && !expired,
         onStage: (stage) => setState({ kind: "busy", stage }),
       });
+      void funnel("report_export");
       setState({ kind: "done", text: photos && r.photoMode === "expired" ? copy.pdf.doneExpired : `${copy.pdf.done}：${r.filename}` });
     } catch (e) {
       console.error("pdf export failed", e instanceof Error ? e.message : e);

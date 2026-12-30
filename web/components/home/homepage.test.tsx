@@ -32,7 +32,7 @@ describe("production homepage", () => {
     expect(screen.getByRole("link", { name: "查看示例报告" }).getAttribute("href")).toBe("/report/sample");
     expect(screen.getByRole("link", { name: /开始我的形象分析/ }).getAttribute("href")).toBe("/start");
     expect(links.every(a => !a.getAttribute("href")?.startsWith("/dev/"))).toBe(true);
-    expect(screen.getByRole("link", { name: "形象实验室" }).getAttribute("href")).toBe("/start");
+    expect(screen.getByRole("link", { name: "形象实验室" }).getAttribute("href")).toBe("/report/sample#studio");
     const headings = screen.getAllByRole("heading", { level: 2 }).map(h => h.textContent);
     expect(headings).toEqual(expect.arrayContaining([
       "比一个分数更重要的，是了解分数背后的自己。",

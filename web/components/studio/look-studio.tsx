@@ -1,5 +1,7 @@
 "use client";
 
+import { funnel } from "@/lib/funnel";
+
 /** Studio (V2.1 §4, D30): one portrait, every change composed into the same look.
  *
  *  - Hair shape: one Qwen edit of the ORIGINAL photo, only on an explicit "生成这个造型" (paid, D33).
@@ -163,6 +165,9 @@ function StudioEditor() {
   const hasEdits = summary !== "原图" || Boolean(look.eyewear || look.eyeshadow || look.eyeliner || look.eyesObscured);
   const set = (patch: Partial<LookSelection>, continuous?: string) => {
     setErr(null);
+    void funnel("studio_use");
+    if (patch.drape) void funnel("drape_use");
+    if (patch.hair && patch.hair !== look.hair) void funnel("hair_option_change");
     const key=continuous ?? Object.keys(patch).join(","), now=Date.now();
     if (!continuous || lastEdit.current.key!==key || now-lastEdit.current.at>700)
       history.current = [...history.current.slice(-29), look];

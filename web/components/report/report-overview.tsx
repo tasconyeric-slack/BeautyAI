@@ -10,6 +10,7 @@ import type { FaceGeometry } from "@/lib/tint";
 import type { MeasureView } from "@/components/face/measure-model";
 import { MissingPhoto } from "@/components/report-slice/measurements";
 import { photoExpired } from "@/components/report-slice/model";
+import { captureTip, scoreContext } from "./photo-guidance";
 import s from "./full-report.module.css";
 
 /** Shared public/personal cover; every personal finding comes from this passport. */
@@ -39,6 +40,7 @@ export function ReportOverview({ data, mv, sample, gone, geometry, exportAction,
           <div className={s.scoreHeadline}><span>颜值参考分</span><strong>暂不可用</strong><small>/ 10</small></div>
           <p data-testid="rank-state" className={s.rankLine}>本次颜值评分与对应的参考排名暂不可用。</p>
         </div>}
+        <p className="text-[12px] leading-5 text-muted">{predicted?.available && scoreContext}{captureTip(p.input_quality)}</p>
         {exportAction}
 
       </div>

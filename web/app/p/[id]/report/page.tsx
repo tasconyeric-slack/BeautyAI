@@ -1,5 +1,8 @@
 "use client";
 
+import { funnel } from "@/lib/funnel";
+
+import { useEffect } from "react";
 import { LoadingState } from "@/components/passport/states";
 import { NotReady } from "@/components/passport/ui";
 import { FullReport } from "@/components/report/full-report";
@@ -10,6 +13,11 @@ import { Reveal } from "@/components/reveal/reveal";
 /** /p/[id]/report: the continuous facial assessment report of this passport (Issue #33). */
 export default function ReportPage() {
   const { data, passport, loading } = usePassport();
+  useEffect(() => {
+    if (data?.status === "free_ready") void funnel("analysis_success");
+    if (data?.status === "qc_failed") void funnel("analysis_fail", "qc");
+    if (data?.status === "analysis_failed") void funnel("analysis_fail", "analysis");
+  }, [data?.status]);
   // first response still on its way: a skeleton, not "still generating" (that would claim something we do not know)
   if (loading) return <LoadingState label="正在读取报告…" />;
   // An unlocked passport awaiting analysis must show live stages, not the cached free CV teaser.

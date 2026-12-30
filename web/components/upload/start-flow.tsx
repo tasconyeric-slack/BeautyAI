@@ -1,11 +1,13 @@
 "use client";
 
+import { funnel } from "@/lib/funnel";
+
 import { ChevronDown, Loader2, ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { localPhotoKey } from "@/components/reveal/reveal";
-import { ApiError, api, backendFor, type ExtraRole, type PhotoMeta, type PhotoRole, type Presentation } from "@/lib/api";
+import { ApiError, backendFor, type ExtraRole, type PhotoMeta, type PhotoRole, type Presentation } from "@/lib/api";
 import { consent as consentCopy, onboarding, photos as photoCopy, presentation as presCopy, privacy, topics, upload } from "@/lib/copy/zh";
 import { cn } from "@/lib/utils";
 import { PhotoSlot, usePhotoSlots } from "./photo-slot";
@@ -51,10 +53,14 @@ export function StartFlow() {
   const [submitting, setSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const backend = backendFor();
-  const onReject = React.useCallback(() => api.track("qc_fail", { topic, ref }), [topic, ref]);
+  React.useEffect(() => { void funnel("assessment_start"); }, []);
+  const onReject = React.useCallback((role: PhotoRole, issue = "reject") => {
+    if (role === "front") void funnel("qc_fail", issue);
+  }, []);
   const { slots, choose, reframe, remove } = usePhotoSlots(backend, onReject);
   const front = slots.front;
   const qc = front?.qc ?? null;
+  React.useEffect(() => { if (qc && qc.status !== "reject") void funnel("qc_pass"); }, [qc]);
   const checking = Object.values(slots).some((s) => s?.checking);
   const eyewearDetected = Boolean(qc?.issues.includes("eyewear_detected"));
   const restricted = eyewear || eyewearDetected;
@@ -82,6 +88,8 @@ export function StartFlow() {
       }
       photoMeta.front = { ...(photoMeta.front ?? {}), eyewear: restricted };
       const { id } = await backend.create({ front: front.blob, context, extra, photoMeta });
+      void funnel("upload_success");
+      void funnel("analysis_start");
       const dataUrl = await toDataUrl(front.blob);
       try {
         if (dataUrl) sessionStorage.setItem(localPhotoKey(id), dataUrl);
@@ -91,6 +99,7 @@ export function StartFlow() {
       }
       router.push(`/p/${id}/report`);
     } catch (e) {
+      void funnel("upload_fail", "request");
       setSubmitError(e instanceof ApiError ? e.body.detail : upload.uploadFailed);
       setSubmitting(false);
     }
@@ -119,7 +128,7 @@ export function StartFlow() {
             ))}
             <p className="text-[12px] text-muted">{consentCopy.separateConsentHint}</p>
           </div>
-          <Button variant="accent" size="lg" className="mt-6 w-full" disabled={!agreed.processing || !agreed.age} onClick={() => setStep("photo")}>
+          <Button variant="accent" size="lg" className="mt-6 w-full" disabled={!agreed.processing || !agreed.age} onClick={() => { void funnel("consent_complete"); setStep("photo"); }}>
             <ShieldCheck />{consentCopy.continue}
           </Button>
         </section>

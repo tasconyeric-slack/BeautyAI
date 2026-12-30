@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SampleReport } from "@/components/report/sample-report";
 
 export const metadata: Metadata = {
-  title: "完整报告示例 · 形象护照",
+  title: "完整报告示例",
   description: "查看完整形象分析报告示例：颜值评分、面部特点、发型、配色和形象改善建议。",
 };
 

@@ -11,7 +11,8 @@
 import { ArrowRight, ArrowUpRight, Check, ChevronUp, Lock, Minus } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { ConfidenceNote, StylePlane } from "@/components/ds";
+import { colorTip, contourTip } from "./photo-guidance";
+import { StylePlane } from "@/components/ds";
 import { adviceGroups } from "@/components/advice/advice-page";
 import { useGeometry } from "@/components/face/face-page";
 import { faceShape } from "@/components/face/face-model";
@@ -24,15 +25,17 @@ import {
   type HairOptionView, type Tier,
 } from "@/lib/adapters";
 import { backendFor, type Passport, type PassportResponse } from "@/lib/api";
-import { aestheticScore as scoreCopy, entitlements, guidance, paywall, report as copy } from "@/lib/copy/zh";
+import { aestheticScore as scoreCopy, entitlements, paywall, report as copy } from "@/lib/copy/zh";
 import { usePassport } from "@/lib/state/passport-store";
 import { readChoices } from "@/lib/state/choices";
+import { demoCaseById } from "@/lib/fixtures/demo_cases";
 import { cn } from "@/lib/utils";
 import { ReportPdfExport } from "./export-pdf";
 import { HairSection } from "@/components/report-slice/hair-section";
 import { photoExpired, usePhotosGone } from "@/components/report-slice/model";
 import type { FaceGeometry } from "@/lib/tint";
 import { CopyButton } from "@/components/ui/copy-button";
+import { ReportPulse } from "./report-pulse";
 import { ReportOverview } from "./report-overview";
 import { RegionMeasurements } from "./region-measurements";
 import s from "./full-report.module.css";
@@ -49,6 +52,7 @@ function ReportLink({ href, children, ...props }: React.ComponentProps<typeof Li
   const url = typeof href === "string" ? href : "";
   if (sample && url.startsWith("/p/")) {
     const area = url.split("/").at(-1)?.split("?")[0];
+    if (area === "color" && demoCaseById(url.split("/")[2])?.key === "p001") return <a {...props} href="#studio">{children}</a>;
     const target = area === "face" || area === "measure" ? "findings" : area === "detail" ? "interpretation" : area === "plan" ? "plan" : area === "more" ? "methods" : area === "hair" ? "current-hair-choice" : "options";
     return <a {...props} href={`#${target}`}>{children}</a>;
   }
@@ -122,6 +126,7 @@ export function FullReportContent({ data: source, geometry: rawGeometry, sample 
   return <SampleContext.Provider value={sample}><article className={s.root} aria-label={copy.title} data-testid="full-report" data-report-layout={mobile ? "mobile" : "desktop"} data-paid={data.entitlement.paid ? "1" : "0"} data-sample={sample ? "1" : "0"}>
     {!data.entitlement.paid && <FreeScope id={data.id} sample={sample} price={data.entitlement.price_cny} />}
     <div className={s.reportCover}>{chapters.overview}</div><div className={s.frame}><Toc sample={sample} regions={regions} order={order} /><div className={s.chapters}>{order.filter(k => k !== "overview").map(k => <React.Fragment key={k}>{chapters[k]}</React.Fragment>)}{!sample && <ReportNext id={data.id} />}</div></div>
+    <ReportPulse mode={sample ? "sample" : "full"} />
   </article></SampleContext.Provider>;
 }
 
@@ -285,10 +290,11 @@ function Findings({ p, mv, geometry, data, gone, sample, base, regions, links }:
               <span className="relative h-1.5 rounded-full bg-paper-sunk">
                 <span className={cn("absolute inset-y-0 left-0 rounded-full", c.primary ? "bg-accent" : "bg-rule-strong")} style={{ width: `${Math.round(c.probability * 100)}%` }} />
               </span>
-              <span className="tnum text-right text-[12px] text-muted">{Math.round(c.probability * 100)}%</span>
+              <span className="tnum text-right text-[12px] text-muted">{c.primary ? "主要" : "参考"}</span>
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-[12px] leading-5 text-muted">{contourTip(p)}</p>
         {shape.traits.length > 0 && <p className="mt-3 text-[13px] text-ink-soft">{shape.traits.join(" · ")}</p>}
       </div>
       {!mv && (
@@ -333,7 +339,6 @@ function Region({ r, geometry, data, gone, sample, recs }: {
 
 function Interpretation({ p, base }: { p: Passport; base: string }) {
   const an = p.analysis;
-  const color = p.derived.display_labels.color;
   return (
     <Chapter k="interpretation">
 
@@ -370,7 +375,6 @@ function Interpretation({ p, base }: { p: Passport; base: string }) {
           ))}
         </ol>
       </Sub>
-      {color.confidence < 0.5 && <div className="mt-4"><ConfidenceNote level="low" tip={guidance.colorCaution} /></div>}
       <p className="mt-4 text-[13px]"><ReportLink href={`${base}/detail`} className="text-accent underline-offset-4 hover:underline">全部观察与依据 →</ReportLink></p>
     </Chapter>
   );
@@ -451,6 +455,7 @@ function Options({ p, data, base }: { p: Passport; data: PassportResponse; base:
       <Sub title={copy.colorTitle}>
         <div className="rounded-[16px] border border-rule bg-paper-raised p-5" data-testid="report-color">
           <p className="font-serif text-[18px]">{dl.color.summary_zh}</p>
+          <p className="mt-2 text-[12px] leading-5 text-muted">{colorTip(p.input_quality)}</p>
           {dl.seasonal_leaning && <p className="mt-1 text-[13px] text-ink-soft">{dl.seasonal_leaning.text_zh}</p>}
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {groups.map((g) => (
@@ -544,7 +549,7 @@ function MakeoverDetails({ p, data }: { p: Passport; data: PassportResponse }) {
       </div>
       {an.glasses_direction && (
         <div className="rounded-[14px] bg-paper-sunk p-4 text-[13.5px] leading-6">
-          <h4 className="font-medium">镜框尺寸</h4>
+          <h4 className="font-medium">{gs?.method === "iris_scale" ? "镜框尺寸估算 · 购买前请试戴" : "镜框尺寸"}</h4>
           {gs ? (
             <p className="tnum mt-1 text-ink-soft">{[["总宽", gs.total_width_mm], ["镜片", gs.lens_width_mm], ["鼻梁", gs.bridge_mm]]
               .filter((x): x is [string, number[]] => Array.isArray(x[1])).map(([k, v]) => `${k} ${v.join("–")} 毫米`).join(" · ")}

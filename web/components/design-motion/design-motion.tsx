@@ -27,7 +27,7 @@ const subscribe = (change: () => void) => {
 
 /** Shared art direction across the continuous home, the existing R2 report and a Studio interaction study. */
 export function DesignMotion({ hero, readings, choices = [], view, production = false, uploadHref = "/start", headline, subtitle }: { hero: HeroView; readings: Chapter[]; choices?: HomeChoice[]; view: View; production?: boolean; uploadHref?: string; headline?: string; subtitle?: string }) {
-  const pageRoute = (target: View) => production ? target === "report" ? "/report/sample" : target === "studio" ? uploadHref : "/" : route(target);
+  const pageRoute = (target: View) => production ? target === "report" ? "/report/sample" : target === "studio" ? "/report/sample#studio" : "/" : route(target);
   const root = useRef<HTMLDivElement>(null);
   const reduced = useSyncExternalStore(subscribe, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => true);
   const [autoplay, setAutoplay] = useState(true);

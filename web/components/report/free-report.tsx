@@ -1,6 +1,8 @@
 "use client";
 
+import { ReportPulse } from "./report-pulse";
 import Link from "next/link";
+import { captureTip, scoreContext } from "./photo-guidance";
 import { formatTopPercent, rankScopeNote, rankUnavailable } from "@/lib/rank-format";
 import { RankPosition } from "@/components/profile/score-hero";
 import { HarmonyRadar, ReferenceDensity } from "@/components/profile/score-charts";
@@ -11,6 +13,7 @@ export function FreeReport({ data }: { data: PassportResponse }) {
   const result = data.free_result;
   if (!result) return <p role="status" className="mx-auto max-w-4xl px-6 py-12">基础测量尚未完成。</p>;
   const { score, rank, metrics } = result;
+  const tip = captureTip(data.partial?.input_quality);
   const pending = data.entitlement.paid && !data.passport;
   const showRank = rank.status === "available" && rank.percentile != null;
   return <main className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8" data-testid="free-cv-report">
@@ -20,6 +23,7 @@ export function FreeReport({ data }: { data: PassportResponse }) {
       <p className="mt-3 max-w-2xl text-[14px] leading-7 text-ink-soft">
         先看颜值评分与面部比例，发现自己的特点。
       </p>
+      {tip && <p className="mt-2 text-[13px] leading-6 text-ink-soft">{tip}</p>}
     </header>
     <div className="grid gap-7 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
       <div className="order-2 mx-auto w-32 md:order-1 md:w-full">
@@ -36,7 +40,7 @@ export function FreeReport({ data }: { data: PassportResponse }) {
           </div>
           {score.value == null
             ? <p className="mt-4 text-[12px] leading-6 text-muted">颜值评分暂时不可用，请稍后重试。</p>
-            : !showRank ? <p className="mt-4 text-[12px] leading-6 text-muted">颜值分为模型估计，仅供参考。</p> : null}
+            : <p className="mt-4 text-[12px] leading-6 text-muted">{scoreContext}</p>}
         </div>
         <div className="rounded-[14px] border border-rule bg-paper-raised p-6">
           <p className="text-[13px] text-muted">参考排名</p>
@@ -82,6 +86,7 @@ export function FreeReport({ data }: { data: PassportResponse }) {
         {pending ? "查看生成状态" : "解锁完整护照 · ¥139"}
       </Link><Link href="/report/sample" className="inline-flex min-h-11 items-center text-[14px] text-accent">查看完整示例报告</Link></div>
     </section>
+    <ReportPulse mode="free" />
   </main>;
 }
 

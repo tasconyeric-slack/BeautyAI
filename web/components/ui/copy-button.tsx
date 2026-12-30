@@ -5,7 +5,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-export function CopyButton({ text, label = "复制", className }: { text: string; label?: string; className?: string }) {
+export function CopyButton({ text, label = "复制", className, onCopied }: { text: string; onCopied?: () => void; label?: string; className?: string }) {
   const [done, setDone] = React.useState(false);
   const resetTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const mounted = React.useRef(false);
@@ -20,6 +20,7 @@ export function CopyButton({ text, label = "复制", className }: { text: string
     try {
       await navigator.clipboard.writeText(text);
       if (!mounted.current) return;
+      onCopied?.();
       setDone(true);
       toast.success("已复制");
       clearTimeout(resetTimer.current);
