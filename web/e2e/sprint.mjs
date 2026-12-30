@@ -76,6 +76,7 @@ try {
     await page.locator('a[href="/case-study"]').click();
     await page.waitForURL("**/case-study");
     await page.goBack();
+    await page.waitForURL("**/about");
     assert.equal(new URL(page.url()).pathname,"/about");
     await visit("/case-study");
     await shot("case-study");
