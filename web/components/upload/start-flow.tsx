@@ -6,7 +6,7 @@ import { ChevronDown, Loader2, ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { localPhotoKey } from "@/components/reveal/reveal";
+import { stagePhoto } from "@/lib/state/local-photo";
 import { ApiError, backendFor, type ExtraRole, type PhotoMeta, type PhotoRole, type Presentation } from "@/lib/api";
 import { consent as consentCopy, onboarding, photos as photoCopy, presentation as presCopy, privacy, topics, upload } from "@/lib/copy/zh";
 import { cn } from "@/lib/utils";
@@ -92,10 +92,10 @@ export function StartFlow() {
       void funnel("analysis_start");
       const dataUrl = await toDataUrl(front.blob);
       try {
-        if (dataUrl) sessionStorage.setItem(localPhotoKey(id), dataUrl);
+        if (dataUrl) stagePhoto(id, dataUrl);
         if (topic) sessionStorage.setItem(landTopicKey(id), topic);
       } catch {
-        /* storage full or blocked: the reveal shows the stage without the photo */
+        /* optional landing topic unavailable */
       }
       router.push(`/p/${id}/report`);
     } catch (e) {

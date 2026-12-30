@@ -12,19 +12,15 @@ import { usePassport } from "@/lib/state/passport-store";
 import s from "@/components/journey/journey.module.css";
 import { cn } from "@/lib/utils";
 
-export const localPhotoKey = (id: string) => `ap_local_photo:${id}`;
+import { takePhoto } from "@/lib/state/local-photo";
 
-/** The photo the user just picked (kept in this tab only) — shown while the server keeps it out of reach. */
 function useLocalPhoto(id: string): string | null {
-  const [src, setSrc] = React.useState<string | null>(null);
+  const [photo, setPhoto] = React.useState<{ id: string; src: string | null } | null>(null);
   React.useEffect(() => {
-    try {
-      setSrc(sessionStorage.getItem(localPhotoKey(id)));
-    } catch {
-      setSrc(null);
-    }
+    const src = takePhoto(id);
+    setPhoto(prev => prev?.id === id ? prev : { id, src });
   }, [id]);
-  return src;
+  return photo?.id === id ? photo.src : null;
 }
 
 function useGeometry(id: string, ready: boolean): FaceGeometry | null {

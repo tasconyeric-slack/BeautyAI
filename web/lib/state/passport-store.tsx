@@ -1,5 +1,7 @@
 "use client";
 
+import { forgetPhoto } from "./local-photo";
+
 /** Passport state for /p/[id]/** (T05). One provider per passport page tree.
  *
  *  - Polls GET /api/passport/{id}: every 1 s, backing off to 3 s, until the full passport and all previews settle.
@@ -107,15 +109,16 @@ export function PassportProvider({ id, initial, children }: { id: string; initia
   }, [id]);
 
   const apply = React.useCallback((r: PassportResponse) => {
+    if (r.status === "deleted") forgetPhoto(id);
     setData(r);
     setError(null);
-  }, []);
+  }, [id]);
 
   const refresh = React.useCallback(async () => {
     try {
       apply(await backend.get(id));
     } catch (e) {
-      if (e instanceof ApiError && e.body.code === "deleted") setDeletedAt(e.body.deleted_at ?? null);
+      if (e instanceof ApiError && e.body.code === "deleted") { forgetPhoto(id); setDeletedAt(e.body.deleted_at ?? null); }
       setError(e instanceof ApiError ? e : new ApiError(0, { code: "unknown", detail: String(e) }));
     }
   }, [apply, backend, id]);
@@ -135,7 +138,7 @@ export function PassportProvider({ id, initial, children }: { id: string; initia
       } catch (e) {
         if (cancelled) return;
         if (e instanceof ApiError) {
-          if (e.body.code === "deleted") setDeletedAt(e.body.deleted_at ?? null);
+          if (e.body.code === "deleted") { forgetPhoto(id); setDeletedAt(e.body.deleted_at ?? null); }
           setError(e);
           if (e.status === 404 || e.status === 410) return;
         }
@@ -242,6 +245,7 @@ export function PassportProvider({ id, initial, children }: { id: string; initia
 
   const remove = React.useCallback(async () => {
     const r = await backend.remove(id);
+    forgetPhoto(id);
     setDeletedAt(r.deleted_at);
     setData(null);
     try {
