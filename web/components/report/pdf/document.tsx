@@ -8,6 +8,7 @@
  *  Images are optional and come only from `images`, which the caller fills from photos the viewer is already
  *  allowed to see, and only when they asked for a photo-inclusive export. Without them the PDF is complete: every
  *  number and text stays, region crops and try-on images are simply omitted. */
+import { captureTip, scoreContext, colorTip, contourTip } from "../photo-guidance";
 import { formatTopPercent } from "@/lib/rank-format";
 import { Document, Font, Image, Line, Link, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
@@ -328,6 +329,7 @@ function Cover({ data, sample, demo, images, photoMode, now }: {
         </View>
         </View>
       </View>}
+      <T style={s.small}>{predicted?.available && scoreContext}{captureTip(p.input_quality)}</T>
       {predicted?.qualityNote && <T style={[s.small, { marginTop: 6 }]}>{predicted.qualityNote}</T>}
       {!predicted && <View style={[s.panel, { marginTop: 10 }]}><T style={s.bold}>Ridge 颜值参考分暂不可用</T><T style={s.small}>无 Ridge 预测时，不以几何协调分或其他排名替代。</T></View>}
       {demo && <View style={[s.note, { marginTop: 10 }]}><T>{copy.pdf.demo[demo]}</T></View>}
@@ -390,9 +392,10 @@ function Findings({ p, mv, images, photoMode }: { p: Passport; mv: MeasureView |
           <View key={c.key} style={[s.row, { alignItems: "center", marginBottom: 2 }]}>
             <T style={{ width: 60, fontWeight: c.primary ? 700 : 400 }}>{c.name}</T>
             <View style={{ flex: 1 }}><Bar pct={c.probability * 100} color={c.primary ? C.primary : C.ruleStrong} /></View>
-            <Text style={{ width: 34, textAlign: "right", fontSize: 8.5, color: C.muted }}>{Math.round(c.probability * 100)}%</Text>
+            <Text style={{ width: 34, textAlign: "right", fontSize: 8.5, color: C.muted }}>{c.primary ? "主要" : "参考"}</Text>
           </View>
         ))}
+        <T style={s.small}>{contourTip(p)}</T>
         {shape.traits.length > 0 && <T style={[s.soft, { marginTop: 4 }]}>{shape.traits.join(" · ")}</T>}
       </View>
       {mv && (
@@ -609,7 +612,7 @@ function Options({ p, data, images, photoMode }: { p: Passport; data: PassportRe
               ))}
             </View>
           )}
-          <T style={[s.small, { marginTop: 4 }]}>色彩判断受拍摄光线影响，可信度 {Math.round(dl.color.confidence * 100)}%。</T>
+          <T style={[s.small, { marginTop: 4 }]}>{colorTip(p.input_quality)}</T>
         </View>
       </Sub>
 
@@ -721,7 +724,7 @@ function MakeoverDetails({ p, data }: { p: Passport; data: PassportResponse }) {
       </View>
       {an.glasses_direction && (
         <View style={[s.panel, cell]} wrap={false}>
-          <T style={s.bold}>镜框尺寸</T>
+          <T style={s.bold}>{gs?.method === "iris_scale" ? "镜框尺寸估算 · 购买前请试戴" : "镜框尺寸"}</T>
           {gs ? (
             <>
               <T style={s.soft}>{([["总宽", gs.total_width_mm], ["镜片", gs.lens_width_mm], ["鼻梁", gs.bridge_mm]] as [string, unknown][])

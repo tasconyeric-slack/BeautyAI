@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { backendFor } from "@/lib/api";
+import { flags, isSampleId } from "@/lib/flags";
 import { privacy, settings } from "@/lib/copy/zh";
 import { PassportProvider, usePassport } from "@/lib/state/passport-store";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,12 @@ function Inner({ children }: { children: React.ReactNode }) {
   // disappeared after a backend restart. Preserve any already-loaded report.
   // Nothing loaded and the request keeps failing: say so and offer a retry, instead of a page that stays blank.
   if (error && !data) return <ErrorState error={error} onRetry={refresh} />;
+  if (gated && data && !flags.useFixture && isSampleId(data.id)) return (
+    <main className="mx-auto max-w-3xl px-6 py-16">
+      <h1 className="mb-5 font-serif text-[29px]">用合成肖像体验形象实验室</h1>
+      <Link className="underline" href="/report/sample#studio">打开公开示例，免费对比发型和配色</Link>
+    </main>
+  );
   if (gated && data) return <main className="mx-auto max-w-3xl px-6 py-16">
     <p className="text-[12px] tracking-[.18em] text-muted">BEAUTYAI / 完整护照</p>
     <h1 className="mt-4 font-serif text-[29px]">此功能包含在完整形象护照中</h1>
@@ -42,7 +49,7 @@ function Inner({ children }: { children: React.ReactNode }) {
     </p>
     <div className="mt-6 flex flex-wrap gap-3">
       <Link className="rounded-full bg-accent px-5 py-3 text-[14px] text-[var(--ap-on-primary)]" href={"/p/" + data.id + "/unlock"}>
-        {data.entitlement.paid ? "查看生成状态" : "解锁完整版 · ¥39"}
+        {data.entitlement.paid ? "查看生成状态" : `解锁完整版 · ¥${data.entitlement.price_cny}`}
       </Link>
       <Link className="rounded-full border border-rule px-5 py-3 text-[14px]" href={"/p/" + data.id + "/report"}>返回测评结果</Link>
     </div>

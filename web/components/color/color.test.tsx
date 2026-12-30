@@ -65,11 +65,11 @@ describe("ColorPage", () => {
     expect(screen.queryByRole("button", { name: guidance.holdOriginal })).toBeNull();
   });
 
-  it("low confidence shows the caution and the calibration note", () => {
+  it("offers a lighting check without claiming calibration", () => {
     const p = structuredClone(sample) as unknown as Passport;
     p.derived.display_labels.color.confidence = 0.3;
     renderPage(response(true, p));
-    expect(screen.getByText(/白纸校准即将提供/)).toBeTruthy();
+    expect(screen.queryByText(/白纸校准/)).toBeNull();
     expect(screen.getByText(new RegExp(guidance.colorCaution))).toBeTruthy();
   });
 });

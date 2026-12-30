@@ -1,5 +1,7 @@
 "use client";
 
+import { funnel } from "@/lib/funnel";
+
 import * as React from "react";
 import Link from "next/link";
 import { RadioGroup } from "radix-ui";
@@ -51,7 +53,7 @@ export function HairSection({ p, data, gone, sample, embedded = false, selectedT
     {!embedded && <header className={s.sectionHead}><div><p className={s.kicker}>{c.hair}</p><h2 id="advice-title">{c.hairTitle}</h2></div></header>}
     <div className={s.hairGrid}>
       <div>
-        <RadioGroup.Root className={s.hairOptions} aria-label={c.selectHair} value={current?.tier ?? ""} onValueChange={value => { setSelected(value as Tier); onSelect?.(value as Tier); }}>
+        <RadioGroup.Root className={s.hairOptions} aria-label={c.selectHair} value={current?.tier ?? ""} onValueChange={value => { void funnel("hair_option_change"); setSelected(value as Tier); onSelect?.(value as Tier); }}>
           {options.map(o => <RadioGroup.Item key={o.tier} data-hair={o.tier} data-preview={gone ? "expired" : sample ? "not_yet" : previewNote({ status: o.preview?.status ?? null, imageModel: o.preview?.image_model ?? null, paid: data.entitlement.paid, expired: false })} value={o.tier} disabled={o.status === "excluded"} className={s.hairOption} aria-label={`${o.tierZh} · ${o.name}${o.status === "excluded" ? ` · ${c.excluded}` : ""}`}>
             <span>{o.tierZh}</span><span><strong>{o.name}</strong><small>{o.status === "excluded" ? [c.excluded, ...o.issues].join(" · ") : `${o.minutes} ${c.minutes} · ${o.role}`}</small></span>
             <span className={s.radioMark} aria-hidden><RadioGroup.Indicator /></span>
@@ -59,9 +61,9 @@ export function HairSection({ p, data, gone, sample, embedded = false, selectedT
         </RadioGroup.Root>
         {current && brief ? <div key={current.tier} data-testid="current-hair" className={s.currentHair} aria-live="polite">
           <p className={s.kicker}>{c.selected} · {current.tierZh}</p><h3>{brief.name}</h3>
-          {embedded && <CopyButton key={current.tier} text={brief.text} label={c.copy} className={`${s.button} ${s.copyButton}`} />}
+          {embedded && <CopyButton key={current.tier} text={brief.text} onCopied={() => void funnel("stylist_copy")} label={c.copy} className={`${s.button} ${s.copyButton}`} />}
           <div className={s.brief}><h4>{c.currentSteps}</h4><ol>{brief.scripts.map((text, i) => <li key={i}>{text}</li>)}</ol><p>{c.avoid}：{current.avoid}</p></div>
-          {!embedded && <CopyButton key={current.tier} text={brief.text} label={c.copy} className={`${s.button} ${s.copyButton}`} />}
+          {!embedded && <CopyButton key={current.tier} text={brief.text} onCopied={() => void funnel("stylist_copy")} label={c.copy} className={`${s.button} ${s.copyButton}`} />}
           {sample ? <p className={s.caption}>{c.readOnly}</p> : <HairActions id={data.id} tier={current.tier} recId={rec?.id ?? null} />}
           <details className={s.details}><summary>{c.params}</summary><dl className={s.params}>{current.params.map(param => <div key={param.label}><dt>{param.label}</dt><dd>{param.value}</dd></div>)}</dl>
             <p>{c.upkeep}：{current.minutes} {c.minutes} · {current.trimWeeks} {c.trim}</p>

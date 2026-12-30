@@ -17,7 +17,7 @@ import { guidance } from "@/lib/copy/zh";
 import type { FaceGeometry } from "@/lib/tint";
 import { referenceRatios, type RatiosView } from "@/lib/adapters";
 import { usePassport } from "@/lib/state/passport-store";
-import { faceOverlay, faceShape, measurements, pct, traits } from "./face-model";
+import { faceOverlay, faceShape, measurements, traits } from "./face-model";
 import { FaceStage } from "./face-stage";
 import { measureView, type MeasureView, type ViewRole } from "./measure-model";
 import { EvidenceCard, PillarGrid, PriorityList } from "./measure-sections";
@@ -66,12 +66,12 @@ export function FacePage({ geometry: injected }: { geometry?: FaceGeometry | nul
                   <span className={c.primary ? "absolute inset-y-0 left-0 rounded-full bg-accent" : "absolute inset-y-0 left-0 rounded-full bg-rule-strong"}
                     style={{ width: `${Math.round(c.probability * 100)}%` }} />
                 </span>
-                <span className="tnum text-right text-[13px] text-muted">{pct(c.probability)}</span>
+                <span className="tnum text-right text-[13px] text-muted">{c.primary ? "主要" : "参考"}</span>
               </li>
             ))}
           </ul>
           {shape.traits.length > 0 && <p className="mt-3 text-[14px] text-ink-soft">{shape.traits.join(" · ")}</p>}
-          <p className="mt-2 text-[12px] text-muted">只有正脸照时，不判断侧面轮廓。</p>
+          <p className="mt-2 text-[12px] text-muted">横条表示模型给出的相对权重。只有正脸照时，不判断侧面轮廓。</p>
         </Card>
       </Section>
 

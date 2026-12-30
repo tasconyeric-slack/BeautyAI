@@ -104,19 +104,37 @@ export interface Backend {
   event(name: EventName, extra?: { passport_id?: string; topic?: string | null; ref?: string | null }): Promise<void>;
 }
 
+// Allow an idle API to wake up, but bound both the connection and the response body.
+// A transport timeout cannot tell us whether the server accepted a POST. Never replay it here.
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  let res: Response;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90_000);
   try {
-    res = await fetch(`${API_BASE}${path}`, { cache: "no-store", ...init });
-  } catch {
+    const res = await fetch(`${API_BASE}${path}`, { cache: "no-store", ...init, signal: controller.signal });
+    if (res.status === 204 && path === "/api/events") return undefined as T;
+    const body = await res.json().catch(() => null);
+    if (controller.signal.aborted) throw new Error("timeout");
+    if (!res.ok) {
+      const error = body?.error;
+      if (res.status < 500 && typeof error?.code === "string" && typeof error.detail === "string") {
+        throw new ApiError(res.status, error);
+      }
+      // Neither gateway HTML nor arbitrary server diagnostics belong in user-facing errors.
+      throw new ApiError(res.status, { code: `http_${res.status}`, detail: "服务暂时不可用，请稍后重试" });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body) || !Object.keys(body).length) {
+      throw new ApiError(502, { code: "invalid_response", detail: "服务返回异常，请稍后重试" });
+    }
+    return body as T;
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+    if (controller.signal.aborted) {
+      throw new ApiError(0, { code: "timeout", detail: "服务响应超时，暂时无法确认结果。请稍后再试。" });
+    }
     throw new ApiError(0, { code: "network", detail: "连接不到服务，请检查网络后重试" });
+  } finally {
+    clearTimeout(timer);
   }
-  if (res.status === 204) return undefined as T;
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new ApiError(res.status, body.error ?? { code: `http_${res.status}`, detail: "服务出错了，请稍后重试" });
-  }
-  return body as T;
 }
 
 const json = (body: unknown): RequestInit => ({

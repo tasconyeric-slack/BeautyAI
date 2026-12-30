@@ -199,6 +199,16 @@ def _run(
         result = provider.analyze(images, prompt.system, user, schema, repair=repair)
         attempts.append(result)
         errors = output_errors(result, kind)
+        # Schema validates the role vocabulary, not whether this particular call received it.
+        # Fixed offline fixtures describe their own sample set, independent of the uploaded files.
+        if not errors and result.data and result.provider != "fake":
+            supplied = {image.photo_id for image in images}
+            for index, observation in enumerate(result.data["observations"]):
+                if set(observation["photo_ids"]) - supplied:
+                    errors.append(
+                        f"observations[{index}].photo_ids: referenced an absent photo. "
+                        "Remove unsupported observations and cite only photos in this request."
+                    )
         _log(calls_path, result, attempt, errors, kind)
         if not errors:
             return AnalysisOutcome(result.data, attempts, prompt.version)  # type: ignore[arg-type]

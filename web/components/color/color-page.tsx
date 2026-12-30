@@ -4,10 +4,10 @@
 import Link from "next/link";
 import * as React from "react";
 import { FeedbackFor, ResembleFor } from "@/components/adjust/feedback-for";
-import { ConfidenceNote } from "@/components/ds";
+import { colorTip } from "@/components/report/photo-guidance";
 import { Card, NotReady, Page, PageHeader, Pill, Section } from "@/components/passport/ui";
 import { CopyButton } from "@/components/ui/copy-button";
-import { colorGroups, confidenceLevel } from "@/lib/adapters";
+import { colorGroups } from "@/lib/adapters";
 import { guidance } from "@/lib/copy/zh";
 import { usePassport } from "@/lib/state/passport-store";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,6 @@ export function ColorPage() {
   if (!passport) return <NotReady />;
   const cp = passport.analysis.color_profile;
   const label = passport.derived.display_labels.color;
-  const level = confidenceLevel(label.confidence);
   const seasonal = passport.derived.display_labels.seasonal_leaning;
   const find = (hex: string | null) => all.find((c) => c.hex === hex) ?? null;
   const first = (k: GroupKey) => groups.find((g) => g.key === k)?.chips[0] ?? null;
@@ -51,13 +50,7 @@ export function ColorPage() {
       </Section>
 
       <div className="mt-6">
-        <ConfidenceNote level={level} tip={`${guidance.colorCaution}${cp.lighting_caveat ? ` ${cp.lighting_caveat}` : ""}`} />
-        {level !== "high" && (
-          <div className="mt-2 text-[12px] leading-5 text-muted">
-            <Pill tone="amber">白纸校准即将提供</Pill>
-            <p className="mt-1">拿一张白纸放在脸旁拍一张，可校正白平衡、提升色彩判断的可靠度。</p>
-          </div>
-        )}
+        <p className="text-[13px] leading-6 text-muted">{colorTip(passport.input_quality)}</p>
         {seasonal && <p className="mt-2 text-[12px] text-muted">{seasonal.text_zh}</p>}
         <div className="mt-4"><p className="mb-2 text-[13px] text-ink-soft">这个色彩结论像你吗？</p><ResembleFor target="color" /></div>
       </div>

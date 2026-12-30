@@ -40,7 +40,7 @@ async function decode(file: File): Promise<ImageBitmap | null> {
 }
 
 /** All slot state + actions. `onReject` fires once per rejected QC verdict (analytics). */
-export function usePhotoSlots(backend: Backend, onReject?: (role: PhotoRole) => void) {
+export function usePhotoSlots(backend: Backend, onReject?: (role: PhotoRole, issue?: string) => void) {
   const [slots, setSlots] = React.useState<Slots>({});
   const latest = React.useRef(slots);
   const requests = React.useRef<Partial<Record<PhotoRole, number>>>({});
@@ -68,6 +68,7 @@ export function usePhotoSlots(backend: Backend, onReject?: (role: PhotoRole) => 
       if (r.status === "reject") onReject?.(role);
     } catch (e) {
       if (latest.current[role]?.blob !== blob) return;
+      onReject?.(role, "request");
       patch(role, { error: e instanceof ApiError ? (e.body.code === "unreadable_image" ? upload.conversionFailed : e.body.detail) : upload.uploadFailed });
     } finally {
       const left = 250 - (performance.now() - t0);

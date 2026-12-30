@@ -452,3 +452,23 @@ def test_ready_is_published_only_after_optional_source_is_processed(client, monk
     pid = ready(client, photos=("front", "glasses"))
     assert observed and "done" not in observed
     assert get(client, pid)["media"]["photos"]["glasses"]
+
+@pytest.mark.parametrize("second, status", [(b"broken", 422), (b"z" * 1024 * 1024 + b"x", 413)])
+def test_rejected_batch_never_retains_first_photo(client, second, status):
+    client.settings.max_upload_mb = 1
+    r = client.post("/api/passport", files={"front": ("front.jpg", jpeg()), "smile": ("bad.jpg", second)},
+                    data={"context": json.dumps({"user_context": CTX}), "consent": "true"})
+    assert r.status_code == status
+    assert not list(client.settings.runs_dir.glob("*/uploads/*.jpg"))
+
+
+def test_failed_enrichment_discards_new_photos_only(client):
+    pid = ready(client)
+    folder = client.settings.runs_dir / pid
+    before = (folder / "media/front.jpg").read_bytes()
+    r = client.post(f"/api/passport/{pid}/enrich",
+                    files={"profile90": ("side.jpg", jpeg()), "smile": ("bad.jpg", b"broken")})
+    assert r.status_code == 422
+    assert not list((folder / "uploads").glob("*.jpg"))
+    assert (folder / "media/front.jpg").read_bytes() == before
+    assert get(client, pid)["status"] == "full_ready"

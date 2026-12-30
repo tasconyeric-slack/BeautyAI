@@ -64,6 +64,20 @@ CREATE TABLE IF NOT EXISTS events (
     ref TEXT,
     ts TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS funnel_events (
+    session_hash TEXT NOT NULL,
+    segment TEXT NOT NULL,
+    source TEXT NOT NULL,
+    campaign TEXT NOT NULL,
+    variant TEXT NOT NULL,
+    version TEXT NOT NULL,
+    name TEXT NOT NULL,
+    detail TEXT NOT NULL,
+    status TEXT NOT NULL,
+    ts TEXT NOT NULL,
+    PRIMARY KEY (version, segment, session_hash, name, detail)
+);
+CREATE INDEX IF NOT EXISTS ix_funnel_ts ON funnel_events(ts);
 CREATE TABLE IF NOT EXISTS payments (
     order_id TEXT PRIMARY KEY,
     passport_id TEXT NOT NULL,
@@ -260,6 +274,11 @@ class Store:
     def add_event(self, name: str, pid_hash: str | None, topic: str | None, ref: str | None) -> None:
         self._exec("INSERT INTO events (name, pid_hash, topic, ref, ts) VALUES (?, ?, ?, ?, ?)",
                    (name, pid_hash, topic, ref, iso(now())))
+
+    def record_funnel(self, event: tuple[str, ...]) -> None:
+        self._exec("INSERT OR IGNORE INTO funnel_events "
+                   "(session_hash, segment, source, campaign, variant, version, name, detail, status, ts) "
+                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (*event, iso(now())))
 
     def events(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self._exec("SELECT * FROM events ORDER BY rowid").fetchall()]

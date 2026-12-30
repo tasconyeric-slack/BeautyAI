@@ -14,6 +14,7 @@ export default function AboutPage() {
         <li>{consent.deleteInstruction}</li>
         <li>{privacy.noTraining}</li>
         <li>{privacy.shareDefault}</li>
+        <li>为改进使用体验，我们通过标签页内的随机会话标识统计来源渠道、操作结果和自愿选择的需求。统计不包含照片、面部测量或报告正文。删除报告不会删除独立的匿名统计记录。</li>
       </ul>
       <section className={s.reading}><h2>我们怎样得出结论</h2>
       <p className="mt-3 text-[14px] leading-7 text-ink-soft">
@@ -27,6 +28,9 @@ export default function AboutPage() {
           采用 <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可；关键点定义经适配。
           完整署名和使用范围见 <a className="underline" href="https://github.com/tasconyeric-slack/BeautyAI/blob/main/THIRD_PARTY.md">第三方来源清单</a>。</p>
       </details>
+      <p className="mt-6 text-[14px]">
+        <a href="/case-study" className="underline underline-offset-4">产品案例 · 从照片测量到建议验证</a>
+      </p>
       </section>
     </div>
   );
