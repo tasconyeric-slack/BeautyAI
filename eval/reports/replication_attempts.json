@@ -1,0 +1,450 @@
+[
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 8429.66,
+    "op": "base",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "first_in_process",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:08.438328+00:00",
+    "value": 0
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 907.18,
+    "op": "repeat",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:09.353407+00:00",
+    "value": 1
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 805.71,
+    "op": "repeat",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:10.166055+00:00",
+    "value": 2
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 724.46,
+    "op": "crop",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:11.036447+00:00",
+    "value": 0.05
+  },
+  {
+    "errors": [],
+    "issues": [
+      "underexposed",
+      "beauty_filter_suspect"
+    ],
+    "ms": 315.55,
+    "op": "stress_dark",
+    "qc": "reject",
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:11.521089+00:00",
+    "value": 0.2
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 787.32,
+    "op": "rotation",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:12.554464+00:00",
+    "value": 4
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 827.81,
+    "op": "rotation",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:13.628366+00:00",
+    "value": -4
+  },
+  {
+    "errors": [],
+    "issues": [
+      "blurry"
+    ],
+    "ms": 134.13,
+    "op": "stress_resolution",
+    "qc": "reject",
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:13.784087+00:00",
+    "value": 144
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 808.99,
+    "op": "blur",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:14.809601+00:00",
+    "value": 1.5
+  },
+  {
+    "errors": [],
+    "issues": [
+      "overexposed"
+    ],
+    "ms": 910.74,
+    "op": "tint",
+    "qc": "warn",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:15.935471+00:00",
+    "value": 0.08
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 907.22,
+    "op": "contrast",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:17.061076+00:00",
+    "value": 0.85
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 622.07,
+    "op": "crop",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:17.815262+00:00",
+    "value": 0.12
+  },
+  {
+    "errors": [],
+    "issues": [
+      "overexposed"
+    ],
+    "ms": 783.09,
+    "op": "contrast",
+    "qc": "warn",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:18.771260+00:00",
+    "value": 1.15
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 774.63,
+    "op": "tint",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:19.739317+00:00",
+    "value": -0.08
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 392.9,
+    "op": "resolution",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:20.207326+00:00",
+    "value": 640
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 779.11,
+    "op": "brightness",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:21.164558+00:00",
+    "value": 0.8
+  },
+  {
+    "errors": [],
+    "issues": [
+      "overexposed"
+    ],
+    "ms": 318.25,
+    "op": "brightness",
+    "qc": "reject",
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:21.654396+00:00",
+    "value": 1.15
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 765.9,
+    "op": "jpeg",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-001",
+    "utc": "2026-12-29T22:36:22.444761+00:00",
+    "value": 55
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 770.29,
+    "op": "base",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:23.222106+00:00",
+    "value": 0
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 769.79,
+    "op": "repeat",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:23.999592+00:00",
+    "value": 1
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 849.78,
+    "op": "repeat",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:24.857786+00:00",
+    "value": 2
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 775.95,
+    "op": "contrast",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:25.833644+00:00",
+    "value": 0.85
+  },
+  {
+    "errors": [],
+    "issues": [
+      "blurry"
+    ],
+    "ms": 789.16,
+    "op": "blur",
+    "qc": "warn",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:26.820158+00:00",
+    "value": 1.5
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 581.66,
+    "op": "crop",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:27.505015+00:00",
+    "value": 0.12
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 931.15,
+    "op": "rotation",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:28.674600+00:00",
+    "value": 4
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 828.96,
+    "op": "tint",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:29.694285+00:00",
+    "value": -0.08
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 749.79,
+    "op": "rotation",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:30.674910+00:00",
+    "value": -4
+  },
+  {
+    "errors": [],
+    "issues": [
+      "overexposed"
+    ],
+    "ms": 758.95,
+    "op": "tint",
+    "qc": "warn",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:31.619005+00:00",
+    "value": 0.08
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 949.34,
+    "op": "jpeg",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:32.600951+00:00",
+    "value": 55
+  },
+  {
+    "errors": [],
+    "issues": [
+      "underexposed",
+      "beauty_filter_suspect"
+    ],
+    "ms": 470.72,
+    "op": "stress_dark",
+    "qc": "reject",
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:33.307994+00:00",
+    "value": 0.2
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 914.44,
+    "op": "crop",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:34.409162+00:00",
+    "value": 0.05
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 1125.95,
+    "op": "resolution",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:35.664324+00:00",
+    "value": 640
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 1124.53,
+    "op": "contrast",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:37.091212+00:00",
+    "value": 1.15
+  },
+  {
+    "errors": [],
+    "issues": [
+      "overexposed"
+    ],
+    "ms": 480.78,
+    "op": "brightness",
+    "qc": "reject",
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:37.789276+00:00",
+    "value": 1.15
+  },
+  {
+    "errors": [],
+    "issues": [
+      "blurry"
+    ],
+    "ms": 258.59,
+    "op": "stress_resolution",
+    "qc": "reject",
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:38.087220+00:00",
+    "value": 144
+  },
+  {
+    "errors": [],
+    "issues": [],
+    "ms": 1077.77,
+    "op": "brightness",
+    "qc": "ok",
+    "ridge_missing": null,
+    "state": "subsequent",
+    "subject": "person-002",
+    "utc": "2026-12-29T22:36:39.405125+00:00",
+    "value": 0.8
+  }
+]

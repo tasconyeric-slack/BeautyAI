@@ -28,7 +28,7 @@ dev = ["pytest", "ruff"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-testpaths = ["tests"]
+testpaths = ["tests", "eval"]
 
 [tool.ruff]
 line-length = 120

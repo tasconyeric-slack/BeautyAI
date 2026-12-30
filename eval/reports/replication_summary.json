@@ -1,0 +1,221 @@
+{
+  "cross_photo": "NOT MEASURED",
+  "generative_model": "NOT MEASURED",
+  "meta": {
+    "base_commit": "a071d567d73b9fe7ddb937686804310299596ff1",
+    "code_and_config_sha256": "93ef9a5cf137861693a1afc49cbeefc8d3fbe00fe06fb37c17b47ae064cd22ff",
+    "concurrency": 1,
+    "dataset": "demo-front-v1",
+    "experiment": "all",
+    "external_calls": 0,
+    "extra_retries": 1,
+    "images_sha256": {
+      "person-001": [
+        "b2c7b0677d05cd07bc3835b699bf2c2fccf09f895d6c8ba6d376366850460cf2"
+      ],
+      "person-002": [
+        "6cc0c583739790dde15136150c3389e42d1f9f24332cbb8099bc2d507cdf2b13"
+      ]
+    },
+    "libraries": {
+      "mediapipe": "1.5.0",
+      "numpy": "2.6.0",
+      "opencv-contrib-python": "5.1.0.95",
+      "pillow": "13.0.0"
+    },
+    "models": {
+      "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+      "selfie_multiclass_256x256.tflite": "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"
+    },
+    "platform": "Windows",
+    "prompt": "NOT APPLICABLE (cv_only)",
+    "python": "3.13.18",
+    "repeats_including_base": 3,
+    "ridge": "e74489df4953054838dee2d4e9468a6095f5e77e837ae62ff9cc94cea95a4d25",
+    "seed": 42,
+    "variants": {
+      "blur": [
+        1.5
+      ],
+      "brightness": [
+        0.8,
+        1.15
+      ],
+      "contrast": [
+        0.85,
+        1.15
+      ],
+      "crop": [
+        0.05,
+        0.12
+      ],
+      "jpeg": [
+        55
+      ],
+      "resolution": [
+        640
+      ],
+      "rotation": [
+        -4,
+        4
+      ],
+      "stress_dark": [
+        0.2
+      ],
+      "stress_resolution": [
+        144
+      ],
+      "tint": [
+        -0.08,
+        0.08
+      ]
+    }
+  },
+  "n_inputs": 36,
+  "paired_change": {
+    "perturb": {
+      "metrics": {
+        "M001": {
+          "max": 0.023,
+          "mean": 0.005442,
+          "n": 24,
+          "p50": 0.0048,
+          "p95": 0.0098
+        },
+        "M139": {
+          "max": 9.3,
+          "mean": 2.241667,
+          "n": 24,
+          "p50": 0.2,
+          "p95": 9.3
+        },
+        "geometry": {
+          "max": 2.7,
+          "mean": 0.808333,
+          "n": 24,
+          "p50": 0.7,
+          "p95": 1.6
+        },
+        "ridge_display": {
+          "max": 0.4,
+          "mean": 0.054167,
+          "n": 24,
+          "p50": 0.0,
+          "p95": 0.1
+        },
+        "shape_equal": {
+          "max": 1,
+          "mean": 1,
+          "n": 24,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "planned_pairs": 26
+    },
+    "repeat": {
+      "metrics": {
+        "M001": {
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "M139": {
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "geometry": {
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "ridge_display": {
+          "max": 0.0,
+          "mean": 0.0,
+          "n": 4,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "shape_equal": {
+          "max": 1,
+          "mean": 1,
+          "n": 4,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "planned_pairs": 4
+    },
+    "stress": {
+      "metrics": {
+        "M001": {
+          "max": null,
+          "mean": null,
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "M139": {
+          "max": null,
+          "mean": null,
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "geometry": {
+          "max": null,
+          "mean": null,
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "ridge_display": {
+          "max": null,
+          "mean": null,
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "shape_equal": {
+          "max": null,
+          "mean": null,
+          "n": 0,
+          "p50": null,
+          "p95": null
+        }
+      },
+      "planned_pairs": 4
+    }
+  },
+  "production": "NOT MEASURED",
+  "qc": {
+    "ok": 26,
+    "reject": 6,
+    "warn": 4
+  },
+  "retries": 0,
+  "subjects": 2,
+  "successful_cv_ms": {
+    "first_in_process": {
+      "max": 8429.66,
+      "mean": 8429.66,
+      "n": 1,
+      "p50": 8429.66,
+      "p95": 8429.66
+    },
+    "subsequent": {
+      "max": 1125.95,
+      "mean": 820.504828,
+      "n": 29,
+      "p50": 789.16,
+      "p95": 1124.53
+    }
+  }
+}
