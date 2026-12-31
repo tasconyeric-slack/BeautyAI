@@ -1,5 +1,7 @@
 # BeautyAI · Claude Design input pack
 
+> **当前品牌与界面规范：**请先阅读 [BeautyAI 品牌与界面设计规范](BRAND_AND_INTERFACE_GUIDELINES.md)。本文件为 2026-10-25 的历史设计输入；颜色及代码以当前共享样式为准。
+
 For reusable component setup and agent tooling, see [Design component workflow](TOOLING.md).
 
 **Direction: a calm, portrait-led styling consultation.** Borrow QOVES’s visual hierarchy and spatial rhythm; use BeautyAI’s own portraits, findings, vocabulary, and interactions. This is design input, not a page redesign or an implementation plan.
